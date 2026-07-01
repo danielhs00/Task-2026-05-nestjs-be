@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Mahasiswa {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  nim          String   @unique
+  namaLengkap  String
+  jurusan      String
+  role         Role     @default(USER)
+
+  // Relasi Many-to-Many dengan MataKuliah
+  mataKuliah   MataKuliah[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model MataKuliah {
+  id        String   @id @default(uuid())
+  kodeMk    String   @unique
+  namaMk    String
+  sks       Int
+  
+  // Relasi Many-to-Many dengan Mahasiswa
+  mahasiswa Mahasiswa[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
