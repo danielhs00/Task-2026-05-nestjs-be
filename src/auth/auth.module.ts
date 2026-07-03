@@ -4,12 +4,16 @@ import { AuthController } from './auth.controller';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from '../prisma/prisma.module';
 import { JwtStrategy } from './jwt.strategy';
+import { UsersModule } from 'src/users/users.module';
+import { PassportModule } from '@nestjs/passport';
 
 @Module({
   imports: [
+    UsersModule,
+    PassportModule,
     PrismaModule, JwtModule.register({
       global: true,
-      secret: 'Rahasia',
+      secret: process.env.JWT_SECRET,
       signOptions: { expiresIn: '1d'},
     }),
   ],

@@ -6,12 +6,14 @@ import passport from 'passport';
 import { access } from 'fs';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private userService: UsersService,
   ) { }
 
   async register(registerDto: RegisterDto) {
@@ -47,28 +49,45 @@ export class AuthService {
   async login(loginDto: LoginDto) {
     const { email, password } = loginDto;
 
-    const mahasiswa = await this.prisma.mahasiswa.findUnique({
-      where: { email },
-    });
+    let user: any = await this.userService.findByEmail(email);
+    let isMahasiswa = false;
 
-    if (!mahasiswa) {
-      throw new UnauthorizedException('Email atau password salah!');
+    if (!user) {
+      const mahasiswa = await this.prisma.mahasiswa.findUnique({ where: { email } });
+      if (mahasiswa) {
+        user = {
+          id: mahasiswa.id as any, 
+          name: mahasiswa.namaLengkap,
+          email: mahasiswa.email,
+          password: mahasiswa.password,
+          role: mahasiswa.role,
+          
+        };
+        isMahasiswa = true;
+      }
     }
 
-    const isPasswordValid = await bcrypt.compare(password, mahasiswa.password);
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Email atau password salah');
+    if (!user) {
+      throw new UnauthorizedException('Email atau password salah brow!');
     }
 
-    const payload = {
-      sub: mahasiswa.id,
-      email: mahasiswa.email,
-      role: mahasiswa.role
-    };
+    const isPasswordMatching = await bcrypt.compare(password, user.password);
+    if (!isPasswordMatching) {
+      throw new UnauthorizedException('Email atau password salah brow!');
+    }
+
+    const payload = { sub: user.id, email: user.email, role: user.role };
 
     return {
-      message: 'Login berhasil',
-      access_token: await this.jwtService.signAsync(payload),
+      status: 'success',
+      message: 'Login Berhasil',
+      token: await this.jwtService.signAsync(payload),
+      data: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      },
     };
   }
 

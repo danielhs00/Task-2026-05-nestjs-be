@@ -10,6 +10,20 @@ datasource db {
 enum Role {
   USER
   ADMIN
+  STAFF
+}
+
+model User {
+  id          Int     @id @default(autoincrement())
+  name        String
+  email       String @unique
+  password    String 
+  role        Role    @default(ADMIN)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("users")
 }
 
 model Mahasiswa {
@@ -21,7 +35,6 @@ model Mahasiswa {
   jurusan      String
   role         Role     @default(USER)
 
-  // Relasi Many-to-Many dengan MataKuliah
   mataKuliah   MataKuliah[]
 
   createdAt    DateTime @default(now())
@@ -34,7 +47,6 @@ model MataKuliah {
   namaMk    String
   sks       Int
   
-  // Relasi Many-to-Many dengan Mahasiswa
   mahasiswa Mahasiswa[]
 
   createdAt DateTime @default(now())
